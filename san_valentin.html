@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>San Valentín 💘</title>
+  <style>
+    :root { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at top, #ffe3ef, #fff);
+      overflow: hidden;
+    }
+    .card {
+      width: min(560px, 92vw);
+      background: rgba(255,255,255,0.9);
+      border: 1px solid rgba(0,0,0,0.06);
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      padding: 24px;
+      text-align: center;
+      position: relative;
+    }
+    h1 { margin: 0 0 10px; font-size: 26px; }
+    p  { margin: 0 0 18px; color: #333; }
+
+    .playground {
+      position: relative;
+      height: 240px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(255,0,102,0.06), rgba(0,0,0,0.02));
+      border: 1px dashed rgba(0,0,0,0.12);
+      overflow: hidden;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 18px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform 120ms ease, box-shadow 120ms ease, left 120ms ease, top 120ms ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #yesBtn {
+      background: #ff2f7a;
+      color: white;
+      box-shadow: 0 10px 18px rgba(255,47,122,0.25);
+      position: absolute;
+      left: 50%;
+      top: 55%;
+      transform: translate(-50%, -50%) scale(1);
+      z-index: 2;
+    }
+
+    #noBtn {
+      background: #111;
+      color: white;
+      box-shadow: 0 10px 18px rgba(0,0,0,0.25);
+      position: absolute;
+      left: 50%;
+      top: 75%;
+      transform: translate(-50%, -50%);
+      z-index: 1;
+    }
+
+    .invite {
+      display: none;
+      margin-top: 18px;
+      padding: 16px 14px;
+      border-radius: 14px;
+      background: #fff0f6;
+      border: 1px solid rgba(255,47,122,0.25);
+      text-align: center;
+    }
+    .invite h2 { margin: 0 0 6px; }
+    .invite .meta {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .small {
+      font-size: 12px;
+      color: rgba(0,0,0,0.6);
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>¿Querés ser mi San Valentín? 💘</h1>
+    <p>Elegí una opción 👇</p>
+
+    <div class="playground" id="playground" aria-label="Zona de botones">
+      <button id="yesBtn" type="button">Sí</button>
+      <button id="noBtn" type="button">No</button>
+    </div>
+
+    <div class="invite" id="invite">
+      <h2>💌 Invitación</h2>
+      <p class="meta">
+        Quiero invitarte a una noche muy especial ✨<br><br>
+    📅 <strong>14 de febrero</strong><br>
+    🕗 <strong>20:00 hrs</strong><br>
+    👗 Vestirse <strong>elegante</strong><br><br>
+    
+    Porque quiero verte <strong>hermosa como siempre</strong> 💘<br><br>
+    
+    Será una noche llena de sorpresas, risas y momentos
+    que quiero compartir solo contigo.<br><br>
+    
+    <strong>Te amo muchísimo ❤️</strong>
+      </p>
+    </div>
+
+    <div class="small">Tip: si querés, cambiamos el texto o el estilo (rosas, música, confeti).</div>
+  </div>
+
+  <script>
+    const playground = document.getElementById('playground');
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+    const invite = document.getElementById('invite');
+
+    let noCount = 0;
+    let yesScale = 1;
+
+    function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
+
+    function randomPositionForNo() {
+      const rect = playground.getBoundingClientRect();
+
+      // Tamaño real del botón "No"
+      const noRect = noBtn.getBoundingClientRect();
+      const pad = 10;
+
+      const maxX = rect.width - noRect.width - pad;
+      const maxY = rect.height - noRect.height - pad;
+
+      const x = Math.random() * maxX + pad/2;
+      const y = Math.random() * maxY + pad/2;
+
+      noBtn.style.left = x + 'px';
+      noBtn.style.top = y + 'px';
+      noBtn.style.transform = 'translate(0, 0)';
+    }
+
+    function enlargeYes() {
+      // Aumenta bastante rápido para que "Sí" domine la pantalla
+      yesScale = Math.min(yesScale + 0.25, 6);
+      yesBtn.style.transform = `translate(-50%, -50%) scale(${yesScale})`;
+      yesBtn.style.boxShadow = `0 16px 30px rgba(255,47,122,${clamp(0.20 + yesScale*0.06, 0.25, 0.6)})`;
+    }
+
+    // Al intentar apretar "No", se escapa y crece "Sí"
+    noBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      noCount++;
+      enlargeYes();
+      randomPositionForNo();
+    });
+
+    // También se escapa al acercar el mouse/tocar (para que sea “imposible”)
+    noBtn.addEventListener('mouseenter', () => {
+      if (noCount >= 1) randomPositionForNo();
+    });
+    noBtn.addEventListener('touchstart', (e) => {
+      // evita que lo "agarre" el tap en móvil
+      e.preventDefault();
+      noCount++;
+      enlargeYes();
+      randomPositionForNo();
+    }, { passive: false });
+
+    // Al apretar "Sí" muestra la invitación y bloquea el "No"
+    yesBtn.addEventListener('click', () => {
+      invite.style.display = 'block';
+      noBtn.style.display = 'none';
+      yesBtn.textContent = '¡Siiiii! 💖';
+      yesBtn.style.transform = `translate(-50%, -50%) scale(${Math.min(yesScale + 0.5, 6)})`;
+    });
+
+    // Posición inicial más “bonita” (centrado)
+    // (ya está en CSS, esto es por si el navegador recalcula raro)
+    window.addEventListener('load', () => {
+      // nada
+    });
+  </script>
+</body>
+</html>
